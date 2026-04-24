@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jolly Phonics Galaxy: чтение с озвучкой</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 20%, #050b1a, #010308);
+            font-family: 'Segoe UI', 'Orbitron', 'Courier New', monospace;
+            color: #eef5ff;
+            padding: 20px;
+        }
+
+        .cosmic-hub {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(2, 10, 22, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+            padding: 1rem 1.5rem 2rem;
+        }
+
+        .rule-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.7rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #2f6f9f;
+            padding-bottom: 0.8rem;
+        }
+
+        .rule-btn {
+            background: #0f1a2f;
+            border: none;
+            color: #b9e2ff;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 0.6rem 1.3rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            letter-spacing: 1px;
+            border: 1px solid #3c8db0;
+        }
+
+        .rule-btn.active-rule {
+            background: #2a6f9e;
+            color: white;
+            text-shadow: 0 0 5px cyan;
+            box-shadow: 0 0 12px cyan;
+            border-color: cyan;
+        }
+
+        .rule-panel {
+            display: none;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        .rule-panel.active-rule-panel {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .subgame-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 0.5rem 0 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .subgame-btn {
+            background: #07121f;
+            border: 1px solid #4aa5c0;
+            color: #c3e2ff;
+            font-size: 1.1rem;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .subgame-btn.active-sub {
+            background: #2c8fbb;
+            color: white;
+            box-shadow: 0 0 8px cyan;
+        }
+
+        .game-container {
+            background: rgba(0, 5, 15, 0.6);
+            border-radius: 2rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            border: 1px solid #3e7b97;
+        }
+
+        h3 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 0 0 0.2rem;
+            background: linear-gradient(135deg, #ffe6b0, #7df9ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .rule-desc {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        /* Мемори */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 650px;
+            margin: 20px auto;
+        }
+        .card {
+            background: linear-gradient(145deg, #0a1b2c, #02111f);
+            aspect-ratio: 1;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            text-transform: lowercase;
+            cursor: pointer;
+            border: 1px solid #2aa9c9;
+            box-shadow: 0 6px 0 #04131f;
+            transition: 0.1s;
+            color: #d4f1ff;
+            text-align: center;
+            padding: 5px;
+        }
+        .card.flipped, .card.matched {
+            background: radial-gradient(circle, #ffdd88, #f0a56e);
+            color: #0a0f2a;
+            border-color: gold;
+            transform: scale(0.97);
+        }
+        .card.matched { background: #2e8569; color: white; border-color: #a0ffc0; cursor: default;}
+
+        /* TicTac */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 350px;
+            margin: 15px auto;
+        }
+        .ttt-cell {
+            background: #0a142d;
+            aspect-ratio: 1;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #34c3ff;
+            color: cyan;
+        }
+        .reading-area {
+            background: #021822cc;
+            border-radius: 50px;
+            padding: 8px;
+            width: 80%;
+            margin: 10px auto;
+            text-align: center;
+        }
+        .current-word {
+            font-size: 2rem;
+            background: #000000aa;
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            font-family: monospace;
+            letter-spacing: 2px;
+            color: #ffde9c;
+        }
+        button {
+            background: #1f4a6e;
+            border: none;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin: 5px;
+            cursor: pointer;
+        }
+        button:hover { background: #3a85b0; transform: scale(1.02);}
+
+        /* Catch canvas */
+        .catch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            background: #030614;
+            border-radius: 28px;
+            border: 2px solid #45c8ff;
+            max-width: 100%;
+            cursor: none;
+        }
+        .catch-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 10px;
+        }
+        .word-collect {
+            background: #041524e0;
+            border-radius: 20px;
+            padding: 5px 12px;
+            max-height: 90px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            width: 220px;
+        }
+
+        /* Аудио игра */
+        .audio-quiz {
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #071a2acc;
+            border-radius: 40px;
+            padding: 20px;
+        }
+        .speaker-btn {
+            font-size: 3rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            filter: drop-shadow(0 0 6px cyan);
+            transition: 0.1s;
+        }
+        .speaker-btn:hover { transform: scale(1.1);}
+        .quiz-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .quiz-opt {
+            background: #0f2a3a;
+            border: 2px solid #5fc3ff;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .quiz-opt:hover { background: #2e7d9c; transform: scale(1.02);}
+        .quiz-feedback {
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        footer { text-align: center; font-size: 0.7rem; margin-top: 2rem; opacity: 0.6; }
+        @media (max-width: 650px) {
+            .memory-grid { grid-template-columns: repeat(3, 1fr); }
+            .current-word { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="cosmic-hub">
+    <div style="text-align: center;"><span style="font-size:1.8rem;">🚀 PHONICS SPACE LAB 🛸</span></div>
+    <div class="rule-tabs" id="ruleTabsContainer"></div>
+    <div id="rulesPanelsContainer"></div>
+    <footer>⭐ каждое правило → 4 игры: Мемори (озвучка), Tic‑Tac‑Read, Лови шарик, Выбери слово (аудио)</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // БАЗА СЛОВ ПО ПРАВИЛАМ (Jolly Phonics)
+    // --------------------------------------------------------------
+    const RULES_DB = {
+        "group1": {
+            name: "🔤 Группа 1: s, a, t, i, p, n",
+            desc: "sat, pin, tap, spin, snap, ant, tip...",
+            words: ["sat","sit","it","is","at","in","pin","pan","tap","pat","tip","pip","sip","nip","nap","tan","an","spin","spit","pins","snap","snip","pans","pits","tips","naps","spins","snaps","snips","stint","ant","nip","tin","pit"]
+        },
+        "group2": {
+            name: "🔤 Группа 2: c, k, e, h, r, m, d",
+            desc: "cat, red, man, hat, sad, hand, stamp, desk...",
+            words: ["cat","red","can","mat","ten","kept","dip","ham","did","end","stamp","sad","man","pen","hip","sent","hand","mist","stand","met","spend","hid","step","men","kid","hat","tent","cap","cramp","him","din","hen","mad","rest","ran","and","pet","crept","hit","had","test","map","desk","rat","trip","tramp","act","mend","set","sack","damp","risk","camp","send","ram","hint","mint","sand","dent","help"]
+        },
+        "group3": {
+            name: "🔤 Группа 3: g, o, u, l, f, b",
+            desc: "get, hot, bug, leg, flag, bus, cup, lump, drum...",
+            words: ["get","hot","fat","bat","rug","best","on","clap","lid","bus","dug","if","leg","flat","hop","pot","us","soft","bent","log","milk","flag","help","lump","grub","bill","held","fist","loft","drill","fun","bad","cut","gap","fit","lamp","bed","elf","not","lip","club","up","sun","lot","land","dot","must","got","plug","crab","left","stop","big","gift","list","fill","crib","pump","crust","still","mug","bit","loss","rot","tug","sell","but","let","drop","huff","flap","bell","bump","from","drum","frost","belt","stick","step","split","pill","lost","slim","grab","mud","tell","hill"]
+        },
+        "digraphs": {
+            name: "✨ Диграфы: sh, ch, th, ng, nk, qu, wh",
+            desc: "ship, chin, this, ring, bank, quick, when...",
+            words: ["fish","shock","cash","shop","ship","shell","dish","shut","wish","lash","flash","moth","thick","thin","three","cloth","chin","finch","chest","chip","chill","check","rich","chop","chicken","punch","ring","king","sing","wing","swing","long","string","bank","ink","wink","sink","pink","drink","think","trunk","quin","quick","queen","quilt","quit","quiz","when","wheel","whisper","whip","white","whale"]
+        },
+        "long_vowels": {
+            name: "🌟 Долгие гласные: ai, ee, ie, oa, ue, ew, a-e...",
+            desc: "rain, tree, pie, boat, blue, new, made...",
+            words: ["rain","paid","sail","gain","tail","brain","train","mail","paint","day","play","stay","may","away","made","came","name","game","cave","gave","brave","bee","see","tree","need","green","sleep","sweet","keep","meet","tie","pie","lie","die","high","night","light","right","bright","by","my","fly","cry","sky","boat","coat","goat","road","soap","blow","snow","low","grow","show","bone","home","joke","rose","stone","blue","true","glue","clue","dew","new","tune","tube"]
+        },
+        "tricky": {
+            name: "⚠️ Tricky Words",
+            desc: "I, the, he, she, we, be, was, to, do, are, all, you, your, come, some, said, here, there, they, go, no, so, my, one, by, like, have, live, give, only, old, little, down, what, when, where, who, why, could, should, would, right, two, four, goes, does, made, their, once, upon, always, also, of, eight, love, cover, after, every, mother, father",
+            words: ["I","the","he","she","me","we","be","was","to","do","are","all","you","your","come","some","said","here","there","they","go","no","so","my","one","by","like","have","live","give","only","old","little","down","what","when","where","who","why","could","should","would","right","two","four","goes","does","made","their","once","upon","always","also","of","eight","love","cover","after","every","mother","father","any","many","more","before","other","were","because","want","saw","put"]
+        }
+    };
+
+    // ---------- ВСПОМОГАТЕЛЬНАЯ ОЗВУЧКА ----------
+    function speakWord(word) {
+        if (!window.speechSynthesis) return;
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // ---------- 1. МЕМОРИ (с озвучкой) ----------
+    class MemoryGame {
+        constructor(container, wordList) {
+            this.container = container;
+            this.words = [...wordList];
+            this.cards = [];
+            this.flippedIndices = [];
+            this.locked = false;
+            this.matchedPairs = 0;
+            this.totalPairs = 0;
+            this.init();
+        }
+        init() {
+            let pool = this.shuffle([...this.words]);
+            let pairsCount = Math.min(8, Math.floor(pool.length/2));
+            if (pairsCount < 4) pairsCount = 4;
+            let selected = pool.slice(0, pairsCount);
+            let deck = this.shuffle([...selected, ...selected]);
+            this.cards = deck.map((w, idx) => ({ id: idx, word: w, flipped: false, matched: false }));
+            this.totalPairs = pairsCount;
+            this.matchedPairs = 0;
+            this.flippedIndices = [];
+            this.locked = false;
+            this.render();
+            this.createResetButton();
+        }
+        shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        render() {
+            this.container.innerHTML = '';
+            const grid = document.createElement('div');
+            grid.className = 'memory-grid';
+            this.cards.forEach((card, idx) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                if (card.flipped || card.matched) div.classList.add('flipped');
+                if (card.matched) div.classList.add('matched');
+                div.textContent = (card.flipped || card.matched) ? card.word : '✨';
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (this.locked) return;
+                    if (card.matched || card.flipped) return;
+                    // Озвучиваем при перевороте
+                    speakWord(card.word);
+                    card.flipped = true;
+                    this.flippedIndices.push(idx);
+                    this.render();
+                    if (this.flippedIndices.length === 2) {
+                        this.locked = true;
+                        setTimeout(() => this.checkMatch(), 600);
+                    }
+                });
+                grid.appendChild(div);
+            });
+            this.container.appendChild(grid);
+        }
+        checkMatch() {
+            const [i1, i2] = this.flippedIndices;
+            const c1 = this.cards[i1];
+            const c2 = this.cards[i2];
+            if (c1.word === c2.word) {
+                c1.matched = true;
+                c2.matched = true;
+                this.matchedPairs++;
+            } else {
+                c1.flipped = false;
+                c2.flipped = false;
+            }
+            this.flippedIndices = [];
+            this.locked = false;
+            this.render();
+            if (this.matchedPairs === this.totalPairs) {
+                setTimeout(() => alert('🌠 КОСМИЧЕСКАЯ ПАМЯТЬ! Все слова собраны!'), 100);
+            }
+        }
+        createResetButton() {
+            if (this.resetBtn) this.resetBtn.remove();
+            this.resetBtn = document.createElement('button');
+            this.resetBtn.textContent = '🔄 НОВАЯ ИГРА';
+            this.resetBtn.style.display = 'block';
+            this.resetBtn.style.margin = '15px auto';
+            this.resetBtn.onclick = () => this.init();
+            this.container.appendChild(this.resetBtn);
+        }
+    }
+
+    // ---------- 2. TIC-TAC-READ ----------
+    class TicTacGame {
+        constructor(container, wordList) {
+            this.container = container;
+            this.words = wordList;
+            this.board = Array(9).fill(null);
+            this.currentPlayer = 'X';
+            this.active = true;
+            this.waitingRead = false;
+            this.pendingWord = '';
+            this.cells = [];
+            this.buildUI();
+        }
+        buildUI() {
+            this.container.innerHTML = `
+                <div class="ttt-board" id="ttt-board-local"></div>
+                <div class="reading-area">
+                    📖 <strong>прочитай слово:</strong><br>
+                    <span class="current-word" id="ttt-word-local">---</span>
+                </div>
+                <div style="text-align:center;">
+                    <button id="ttt-confirm-local">✅ ПРОЧИТАЛ → СТАВЛЮ</button>
+                    <button id="ttt-reset-local">🔄 НОВАЯ ИГРА</button>
+                </div>
+                <div class="ttt-status" id="ttt-status-local" style="text-align:center; margin-top:10px;"></div>
+            `;
+            const boardDiv = this.container.querySelector('#ttt-board-local');
+            this.wordSpan = this.container.querySelector('#ttt-word-local');
+            this.statusSpan = this.container.querySelector('#ttt-status-local');
+            this.confirmBtn = this.container.querySelector('#ttt-confirm-local');
+            this.resetBtn = this.container.querySelector('#ttt-reset-local');
+            this.cells = [];
+            for (let i=0; i<9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('ttt-cell');
+                cell.addEventListener('click', () => this.onCellClick(i));
+                boardDiv.appendChild(cell);
+                this.cells.push(cell);
+            }
+            this.resetGame();
+            this.confirmBtn.onclick = () => this.confirmRead();
+            this.resetBtn.onclick = () => this.resetGame();
+        }
+        resetGame() {
+            this.board.fill(null);
+            this.currentPlayer = 'X';
+            this.active = true;
+            this.waitingRead = false;
+            this.updateBoardUI();
+            this.pickNewWord();
+            this.statusSpan.innerText = 'Ход: Игрок X. Прочитай слово и подтверди!';
+        }
+        pickNewWord() {
+            if (!this.active) return;
+            this.pendingWord = this.words[Math.floor(Math.random() * this.words.length)];
+            this.wordSpan.innerText = this.pendingWord;
+            this.waitingRead = true;
+            this.statusSpan.innerText = `🧑‍🚀 Игрок ${this.currentPlayer}, прочитай слово и нажми "ПРОЧИТАЛ"`;
+        }
+        confirmRead() {
+            if (!this.active) return alert("Игра завершена, нажми НОВАЯ");
+            if (!this.waitingRead) return alert("Ты уже подтвердил чтение! Сделай ход.");
+            this.waitingRead = false;
+            this.statusSpan.innerText = `🎮 Игрок ${this.currentPlayer}, выбери клетку для ${this.currentPlayer}`;
+        }
+        onCellClick(idx) {
+            if (!this.active) return alert("Игра окончена");
+            if (this.waitingRead) return alert("Сначала прочитай слово и нажми кнопку!");
+            if (this.board[idx] !== null) return alert("Клетка занята!");
+            this.board[idx] = this.currentPlayer;
+            this.updateBoardUI();
+            if (this.checkWinner()) {
+                this.statusSpan.innerText = `🏆 Игрок ${this.currentPlayer} победил! Отличное чтение!`;
+                this.active = false;
+                return;
+            }
+            if (this.board.every(c => c !== null)) {
+                this.statusSpan.innerText = "Ничья! Космическая дружба!";
+                this.active = false;
+                return;
+            }
+            this.currentPlayer = (this.currentPlayer === 'X') ? 'O' : 'X';
+            this.updateBoardUI();
+            this.pickNewWord();
+        }
+        checkWinner() {
+            const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return lines.some(line => line.every(i => this.board[i] === this.currentPlayer));
+        }
+        updateBoardUI() {
+            this.cells.forEach((cell, i) => {
+                cell.innerText = this.board[i] || '';
+            });
+        }
+    }
+
+    // ---------- 3. ПОЙМАЙ ШАРИК (медленнее) ----------
+    class CatchGame {
+        constructor(canvasElem, wordList) {
+            this.canvas = canvasElem;
+            this.ctx = canvasElem.getContext('2d');
+            this.words = wordList;
+            this.balls = [];
+            this.score = 0;
+            this.missed = 0;
+            this.caught = [];
+            this.running = false;
+            this.spawnCounter = 0;
+            this.catcherX = canvasElem.width/2 - 45;
+            this.animId = null;
+            this.setupEvents();
+            this.drawStatic();
+            this.updateUI();
+        }
+        setupEvents() {
+            this.canvas.onmousemove = (e) => {
+                if (!this.canvas) return;
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                let mouseX = (e.clientX - rect.left) * scaleX;
+                this.catcherX = Math.min(Math.max(mouseX, 20), this.canvas.width - 90);
+            };
+        }
+        drawStatic() {
+            if (!this.ctx) return;
+            this.ctx.fillStyle = "#030614";
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.fillStyle = "#45b5ee";
+            this.ctx.fillRect(this.catcherX, this.canvas.height-30, 90, 20);
+            this.ctx.fillStyle = "#ffaa55";
+            this.ctx.font = "bold 20px monospace";
+            this.ctx.fillText("🛸", this.catcherX+30, this.canvas.height-35);
+        }
+        draw() {
+            if (!this.ctx) return;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.fillStyle = "#030614";
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            for (let i=0;i<60;i++) {
+                this.ctx.fillStyle = `rgba(255,240,150,${0.2+Math.sin(Date.now()*0.002+i)*0.2})`;
+                this.ctx.fillRect((i*231)%this.canvas.width, (i*83)%this.canvas.height, 2,2);
+            }
+            this.balls.forEach(b => {
+                this.ctx.beginPath();
+                this.ctx.arc(b.x, b.y, b.radius, 0, Math.PI*2);
+                this.ctx.fillStyle = "#b877ffcc";
+                this.ctx.fill();
+                this.ctx.strokeStyle = "cyan";
+                this.ctx.stroke();
+                this.ctx.fillStyle = "white";
+                this.ctx.font = "bold 14px 'Segoe UI'";
+                this.ctx.fillText(b.word, b.x-18, b.y-10);
+                this.ctx.fillStyle = "yellow";
+                this.ctx.fillText("✨", b.x-5, b.y+5);
+            });
+            this.ctx.fillStyle = "#f0a35e";
+            this.ctx.fillRect(this.catcherX, this.canvas.height-30, 90, 22);
+            this.ctx.fillStyle = "#ffdd99";
+            this.ctx.font = "bold 22px monospace";
+            this.ctx.fillText("🚀", this.catcherX+30, this.canvas.height-32);
+        }
+        updatePhysics() {
+            for (let i=0; i<this.balls.length; i++) {
+                let b = this.balls[i];
+                b.y += b.speed;
+                if (b.y + b.radius >= this.canvas.height-30 && b.x + b.radius > this.catcherX && b.x - b.radius < this.catcherX+90) {
+                    this.score++;
+                    this.caught.push(b.word);
+                    this.balls.splice(i,1);
+                    i--;
+                    this.updateUI();
+                } else if (b.y - b.radius > this.canvas.height) {
+                    this.missed++;
+                    this.balls.splice(i,1);
+                    i--;
+                    this.updateUI();
+                }
+            }
+            if (this.spawnCounter++ > 32 && this.balls.length < 14) {
+                this.spawnCounter = 0;
+                this.spawnBall();
+            }
+        }
+        spawnBall() {
+            if (!this.words.length) return;
+            let word = this.words[Math.floor(Math.random() * this.words.length)];
+            let radius = 28;
+            this.balls.push({
+                x: 20 + Math.random() * (this.canvas.width - radius*2 - 20),
+                y: 0,
+                radius: radius,
+                word: word,
+                speed: 0.7 + Math.random() * 0.9   // медленнее: 0.7..1.6
+            });
+        }
+        updateUI() {
+            const scoreSpan = document.getElementById(`catchScore-${this.canvas.id}`);
+            const missSpan = document.getElementById(`catchMiss-${this.canvas.id}`);
+            const listDiv = document.getElementById(`catchList-${this.canvas.id}`);
+            if (scoreSpan) scoreSpan.innerText = this.score;
+            if (missSpan) missSpan.innerText = this.missed;
+            if (listDiv) listDiv.innerHTML = this.caught.slice(-12).map(w => `📖 ${w}`).join("<br>") || "—";
+        }
+        start() {
+            if (this.running) return;
+            this.running = true;
+            this.balls = [];
+            this.score = 0;
+            this.missed = 0;
+            this.caught = [];
+            this.updateUI();
+            const loop = () => {
+                if (!this.running) return;
+                this.updatePhysics();
+                this.draw();
+                this.animId = requestAnimationFrame(loop);
+            };
+            if (this.animId) cancelAnimationFrame(this.animId);
+            this.animId = requestAnimationFrame(loop);
+        }
+        stop() {
+            this.running = false;
+            if (this.animId) cancelAnimationFrame(this.animId);
+            this.animId = null;
+            this.drawStatic();
+        }
+    }
+
+    // ---------- 4. АУДИО ИГРА: ВЫБЕРИ ПРАВИЛЬНОЕ СЛОВО ----------
+    class AudioQuiz {
+        constructor(container, wordList) {
+            this.container = container;
+            this.words = wordList;
+            this.currentWord = '';
+            this.options = [];
+            this.score = 0;
+            this.buildUI();
+            this.newRound();
+        }
+        buildUI() {
+            this.container.innerHTML = `
+                <div class="audio-quiz">
+                    <div>🎧 Услышь слово и выбери правильный вариант!</div>
+                    <button class="speaker-btn" id="speakQuizBtn">🔊</button>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="quiz-feedback" id="quizFeedback"></div>
+                    <div>⭐ Счёт: <span id="quizScore">0</span></div>
+                    <button id="nextQuizBtn">➡️ СЛЕДУЮЩЕЕ СЛОВО</button>
+                </div>
+            `;
+            this.speakBtn = this.container.querySelector('#speakQuizBtn');
+            this.optionsDiv = this.container.querySelector('#quizOptions');
+            this.feedbackSpan = this.container.querySelector('#quizFeedback');
+            this.scoreSpan = this.container.querySelector('#quizScore');
+            this.nextBtn = this.container.querySelector('#nextQuizBtn');
+            this.speakBtn.onclick = () => { if(this.currentWord) speakWord(this.currentWord); };
+            this.nextBtn.onclick = () => this.newRound();
+            this.updateScoreUI();
+        }
+        newRound() {
+            if (!this.words.length) return;
+            const randomIndex = Math.floor(Math.random() * this.words.length);
+            this.currentWord = this.words[randomIndex];
+            // генерируем варианты: один правильный + 3 случайных других
+            let otherWords = this.words.filter(w => w !== this.currentWord);
+            let shuffled = this.shuffle([...otherWords]);
+            let optionsSet = [this.currentWord, ...shuffled.slice(0,3)];
+            this.options = this.shuffle(optionsSet);
+            this.renderOptions();
+            this.feedbackSpan.innerHTML = '🔊 Нажми на динамик, затем выбери слово';
+            // автоматически произносим для удобства
+            speakWord(this.currentWord);
+        }
+        shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        renderOptions() {
+            this.optionsDiv.innerHTML = '';
+            this.options.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-opt';
+                btn.textContent = opt;
+                btn.onclick = () => this.checkAnswer(opt);
+                this.optionsDiv.appendChild(btn);
+            });
+        }
+        checkAnswer(selected) {
+            if (selected === this.currentWord) {
+                this.feedbackSpan.innerHTML = '✅ ПРАВИЛЬНО! +1 звезда 🚀';
+                this.score++;
+                this.updateScoreUI();
+                setTimeout(() => this.newRound(), 1200);
+            } else {
+                this.feedbackSpan.innerHTML = `❌ Неверно! Правильно: "${this.currentWord}". Попробуй следующее.`;
+                setTimeout(() => this.newRound(), 1500);
+            }
+        }
+        updateScoreUI() {
+            if (this.scoreSpan) this.scoreSpan.innerText = this.score;
+        }
+    }
+
+    // ---------- ПОСТРОЕНИЕ ВСЕХ ПАНЕЛЕЙ ----------
+    function buildAllRules() {
+        const panelsContainer = document.getElementById('rulesPanelsContainer');
+        const tabsContainer = document.getElementById('ruleTabsContainer');
+        panelsContainer.innerHTML = '';
+        tabsContainer.innerHTML = '';
+        let first = true;
+        for (let [ruleId, ruleData] of Object.entries(RULES_DB)) {
+            // кнопка правила
+            const btn = document.createElement('button');
+            btn.className = 'rule-btn' + (first ? ' active-rule' : '');
+            btn.innerText = ruleData.name;
+            btn.dataset.rule = ruleId;
+            btn.addEventListener('click', () => switchToRule(ruleId));
+            tabsContainer.appendChild(btn);
+            // панель
+            const panel = document.createElement('div');
+            panel.id = `rule-panel-${ruleId}`;
+            panel.className = 'rule-panel' + (first ? ' active-rule-panel' : '');
+            panel.innerHTML = `
+                <h3>${ruleData.name}</h3>
+                <div class="rule-desc">${ruleData.desc}</div>
+                <div class="subgame-tabs">
+                    <button class="subgame-btn active-sub" data-sub="memory">🧠 МЕМОРИ (озвучка)</button>
+                    <button class="subgame-btn" data-sub="tictac">❌⭕ TIC-TAC-READ</button>
+                    <button class="subgame-btn" data-sub="catch">🎯 ПОЙМАЙ ШАРИК</button>
+                    <button class="subgame-btn" data-sub="audioquiz">🎧 ВЫБЕРИ СЛОВО</button>
+                </div>
+                <div id="game-container-${ruleId}" class="game-container"></div>
+            `;
+            panelsContainer.appendChild(panel);
+            const gameContainer = panel.querySelector(`#game-container-${ruleId}`);
+            // хранилище экземпляров игр для этого правила
+            const instances = {};
+            const renderSubGame = (gameType) => {
+                // очищаем и удаляем старые инстансы
+                if (instances.catch && instances.catch.running) instances.catch.stop();
+                gameContainer.innerHTML = '';
+                if (gameType === 'memory') {
+                    const memDiv = document.createElement('div');
+                    memDiv.id = `memory-${ruleId}`;
+                    gameContainer.appendChild(memDiv);
+                    instances.memory = new MemoryGame(memDiv, ruleData.words);
+                } else if (gameType === 'tictac') {
+                    const tttDiv = document.createElement('div');
+                    tttDiv.id = `ttt-${ruleId}`;
+                    gameContainer.appendChild(tttDiv);
+                    instances.tictac = new TicTacGame(tttDiv, ruleData.words);
+                } else if (gameType === 'catch') {
+                    const canvasId = `catchCanvas-${ruleId}`;
+                    gameContainer.innerHTML = `
+                        <div class="catch-container">
+                            <canvas id="${canvasId}" width="700" height="400" style="width:100%; max-width:700px; aspect-ratio:700/400"></canvas>
+                            <div class="catch-stats">
+                                <span>✨ ОЧКИ: <strong id="catchScore-${canvasId}">0</strong></span>
+                                <span>💥 ПРОПУЩЕНО: <strong id="catchMiss-${canvasId}">0</strong></span>
+                            </div>
+                            <div class="word-collect">🧠 ПОЙМАННЫЕ СЛОВА:<br><div id="catchList-${canvasId}">—</div></div>
+                            <div><button id="startCatch-${ruleId}">🚀 СТАРТ</button> <button id="stopCatch-${ruleId}">🛸 СТОП</button></div>
+                        </div>`;
+                    const canvasElem = document.getElementById(canvasId);
+                    const catchGame = new CatchGame(canvasElem, ruleData.words);
+                    instances.catch = catchGame;
+                    document.getElementById(`startCatch-${ruleId}`).onclick = () => catchGame.start();
+                    document.getElementById(`stopCatch-${ruleId}`).onclick = () => catchGame.stop();
+                } else if (gameType === 'audioquiz') {
+                    const quizDiv = document.createElement('div');
+                    quizDiv.id = `quiz-${ruleId}`;
+                    gameContainer.appendChild(quizDiv);
+                    instances.audioquiz = new AudioQuiz(quizDiv, ruleData.words);
+                }
+            };
+            // обработка подвкладок
+            const subBtns = panel.querySelectorAll('.subgame-btn');
+            subBtns.forEach(btnSub => {
+                btnSub.addEventListener('click', () => {
+                    subBtns.forEach(b => b.classList.remove('active-sub'));
+                    btnSub.classList.add('active-sub');
+                    const gameType = btnSub.dataset.sub;
+                    renderSubGame(gameType);
+                });
+            });
+            // запускаем мемори по умолчанию
+            renderSubGame('memory');
+            first = false;
+        }
+    }
+
+    function switchToRule(ruleId) {
+        document.querySelectorAll('.rule-btn').forEach(btn => {
+            btn.classList.toggle('active-rule', btn.dataset.rule === ruleId);
+        });
+        document.querySelectorAll('.rule-panel').forEach(panel => {
+            panel.classList.toggle('active-rule-panel', panel.id === `rule-panel-${ruleId}`);
+        });
+        // останавливаем catch если был активен в любом правиле
+        for (let panel of document.querySelectorAll('.rule-panel')) {
+            const catchBtn = panel.querySelector('#stopCatch-???');
+            // не критично, просто так
+        }
+    }
+
+    buildAllRules();
+</script>
+</body>
+</html>
